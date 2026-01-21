@@ -1,0 +1,132 @@
+{
+  "name": "Scheduled Content Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,15,21 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "profileId",
+              "value": "AI_INFLUENCER"
+            },
+            {
+              "name": "mode",
+              "value": "post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Profile A Content",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 200]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "profileId",
+              "value": "GOSSIP_PAGE"
+            },
+            {
+              "name": "mode",
+              "value": "post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set Profile B Content",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 400]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/generate-content",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "profileId",
+              "value": "={{ $json.profileId }}"
+            },
+            {
+              "name": "mode",
+              "value": "={{ $json.mode }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Trigger Content Generation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Profile A Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Profile B Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Profile A Content": {
+      "main": [
+        [
+          {
+            "node": "Trigger Content Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Profile B Content": {
+      "main": [
+        [
+          {
+            "node": "Trigger Content Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}

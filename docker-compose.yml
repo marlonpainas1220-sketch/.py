@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Next.js Web Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: content-command-tower
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook
+    depends_on:
+      - n8n
+    networks:
+      - content-network
+    restart: unless-stopped
+
+  # n8n Automation Engine
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-automation
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-admin}
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://n8n:5678/
+      - GENERIC_TIMEZONE=America/New_York
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n-workflows:/workflows
+    networks:
+      - content-network
+    restart: unless-stopped
+
+  # Redis (optional - for caching and session management)
+  redis:
+    image: redis:7-alpine
+    container_name: content-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - content-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+volumes:
+  n8n-data:
+  redis-data:
+
+networks:
+  content-network:
+    driver: bridge
